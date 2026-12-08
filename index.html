@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Erkunde Spielbäume und Minimax spielerisch an Tic-Tac-Toe in vier interaktiven Lernmodulen.">
+  <title>Multiverse · Interaktives Informatik-Labor</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#module-panel">Zum Lernbereich</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#zeitlinien" aria-label="Multiverse – Zeitlinien">
+        <img src="assets/mark.svg" alt="" width="34" height="34">
+        <span>MULTIVERSE<small>INFORMATIK-LABOR</small></span>
+      </a>
+      <div class="progress" aria-label="Lernfortschritt">
+        <span class="progress-label">LERNFORTSCHRITT</span>
+        <div class="progress-bars" id="progress-bars" role="progressbar" aria-label="Abgeschlossene Module" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span id="progress-number" class="progress-number" aria-live="polite">0<span> / 4</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <div class="hero-kicker"><span></span> INTERAKTIVES INFORMATIK-LABOR</div>
+        <h1 id="hero-title">MULTIVERSE<span>.</span></h1>
+        <p>Eine Entscheidung, viele Zeitlinien.</p>
+        <div class="hero-meta" id="hero-meta"></div>
+      </div>
+    </section>
+
+    <nav class="modules" id="modules" aria-label="Lernmodule"></nav>
+    <div id="module-panel" tabindex="-1"></div>
+
+    <footer class="footer">
+      <span> <img src="assets/mark.svg" alt="" width="20" height="20"> MULTIVERSE</span>
+      <span>Spielbäume &amp; Minimax <i></i> Informatik-Lernstation</span>
+    </footer>
+  </main>
+  <noscript>Aktiviere JavaScript in deinem Browser, um das Informatik-Labor zu nutzen.</noscript>
+</body>
+</html>
