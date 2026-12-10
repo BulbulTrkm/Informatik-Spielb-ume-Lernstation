@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b12">
-  <meta name="description" content="Erkunde Spielbäume und Minimax spielerisch an Tic-Tac-Toe in vier interaktiven Lernmodulen.">
+  <meta name="description" content="Erkunde Spielbäume und Minimax spielerisch mit Tic-Tac-Toe und Minischach.">
   <title>Multiverse · Interaktives Informatik-Labor</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script defer src="game.js"></script>
+  <script defer src="mini-chess.js"></script>
+  <script defer src="chess-lab.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -21,10 +23,8 @@
       </a>
       <div class="progress" aria-label="Lernfortschritt">
         <span class="progress-label">LERNFORTSCHRITT</span>
-        <div class="progress-bars" id="progress-bars" role="progressbar" aria-label="Abgeschlossene Module" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-          <span></span><span></span><span></span><span></span>
-        </div>
-        <span id="progress-number" class="progress-number" aria-live="polite">0<span> / 4</span></span>
+        <div class="progress-bars" id="progress-bars" role="progressbar" aria-label="Abgeschlossene Module" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div>
+        <span id="progress-number" class="progress-number" aria-live="polite"></span>
       </div>
     </div>
   </header>

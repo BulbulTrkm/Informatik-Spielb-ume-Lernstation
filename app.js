@@ -37,7 +37,8 @@ const modules = [
   { id: 'zeitlinien', nav: 'Zeitlinien entdecken', title: 'Entdecke die Zeitlinien', description: 'Setze ein X und beobachte, wie aus einem Spielzug viele mögliche Zukünfte entstehen.', icon: 'tree', view: explorerView },
   { id: 'duell', nav: 'Duell gegen die KI', title: 'Besiege die unbesiegbare KI', description: 'Du spielst X. Finde heraus, welches Ergebnis du gegen die KI erreichen kannst.', icon: 'bot', view: duelView },
   { id: 'spielbaum', nav: 'Spielbaum entschlüsseln', title: 'Entschlüssle den Spielbaum', description: 'Baue einen Spielbaum und nutze ihn, um den besten Zug für X zu finden.', icon: 'layers', view: lessonView },
-  { id: 'realitaet', nav: 'Spielbäume in der Realität', title: 'Spielbäume in der Realität', description: 'Erkunde, wie Spiele-KI mit vielen möglichen Zügen umgeht, und teste dein Wissen.', icon: 'globe', view: realityView }
+  { id: 'realitaet', nav: 'Spielbäume in der Realität', title: 'Spielbäume in der Realität', description: 'Erkunde, wie Spiele-KI mit vielen möglichen Zügen umgeht, und teste dein Wissen.', icon: 'globe', view: realityView },
+  { id: 'minischach', nav: 'Minischach gegen die KI', title: 'Minimax im Minischach', description: 'Spiele auf vier mal vier Feldern gegen die KI und verfolge, wie der Spielbaum mit jedem Zug wächst.', icon: 'rook', view: () => chessLab.view() }
 ];
 
 function loadProgress() {
@@ -56,8 +57,18 @@ let explorer = [];
 let duel = { board: game.empty(), waiting: false, last: null, rounds: 0, draws: 0, losses: 0, version: 0 };
 let lesson = createLesson();
 let quiz = { index: 0, depth: 4, accepted: false, done: false, feedback: '', rejected: null };
+const chessIndex = modules.length - 1;
+const chessLab = createChessLab({
+  icon,
+  button,
+  panelHeader,
+  render: renderChess,
+  complete: () => complete(chessIndex),
+  isComplete: () => completed.has(modules[chessIndex].id)
+});
 
 function complete(index) {
+  if (completed.has(modules[index].id)) return;
   completed.add(modules[index].id);
   try {
     localStorage.setItem('multiverse-progress-v1', JSON.stringify([...completed]));
@@ -76,17 +87,23 @@ function updateNavigation() {
     </a>`).join('');
   const bars = document.querySelector('#progress-bars');
   bars.setAttribute('aria-valuenow', completed.size);
-  bars.setAttribute('aria-valuetext', `${completed.size} von 4 Modulen abgeschlossen`);
-  [...bars.children].forEach((bar, index) => bar.classList.toggle('finished', index < completed.size));
-  document.querySelector('#progress-number').innerHTML = `${completed.size}<span> / 4</span>`;
+  bars.setAttribute('aria-valuemax', modules.length);
+  bars.setAttribute('aria-valuetext', `${completed.size} von ${modules.length} Modulen abgeschlossen`);
+  bars.innerHTML = modules.map(module => `<span${completed.has(module.id) ? ' class="finished"' : ''}></span>`).join('');
+  document.querySelector('#progress-number').innerHTML = `${completed.size}<span> / ${modules.length}</span>`;
 }
 
 function render(focusSelector = '') {
   const openConcepts = [...panel.querySelectorAll('.concepts details')].map(detail => detail.open);
+  const chessRulesOpen = panel.querySelector('.chess-rules')?.open;
+  const pastTree = panel.querySelector('.chess-tree-scroll');
+  const offset = pastTree?.scrollTop || 0;
+  const followTree = !pastTree || pastTree.scrollHeight - pastTree.clientHeight - offset < 28;
   const number = modules.indexOf(active) + 1;
+  const total = String(modules.length).padStart(2, '0');
   panel.innerHTML = `
     <div class="module-header">
-      <div class="eyebrow"><span aria-hidden="true"></span> <div aria-label="Modul ${number} von 4">MODUL 0${number} / 04</div></div>
+      <div class="eyebrow"><span aria-hidden="true"></span> <div aria-label="Modul ${number} von ${modules.length}">MODUL 0${number} / ${total}</div></div>
       <h2 tabindex="-1">${active.title}</h2>
       <p>${active.description}</p>
     </div>
@@ -94,12 +111,27 @@ function render(focusSelector = '') {
   panel.querySelectorAll('.concepts details').forEach((detail, index) => {
     detail.open = Boolean(openConcepts[index]);
   });
+  const chessRules = panel.querySelector('.chess-rules');
+  if (chessRules) chessRules.open = Boolean(chessRulesOpen);
+  const chessTree = panel.querySelector('.chess-tree-scroll');
+  if (chessTree) chessTree.scrollTop = followTree ? chessTree.scrollHeight : offset;
   const diagram = panel.querySelector('.diagram-viewport');
   if (diagram) {
     diagram.addEventListener('scroll', syncDiagramControls, { passive: true });
     syncDiagramControls();
   }
   if (focusSelector) panel.querySelector(focusSelector)?.focus({ preventScroll: true });
+}
+
+function renderChess(focus = '') {
+  if (active !== modules[chessIndex]) return;
+  const statusFocused = document.activeElement?.matches('.chess-board-panel .field-status');
+  const priorAction = document.activeElement?.closest('[data-action]');
+  const priorFocus = priorAction
+    ? `[data-action="${priorAction.dataset.action}"][data-value="${priorAction.dataset.value}"]` : '';
+  render(focus || (statusFocused ? '.chess-board-panel .field-status' : priorFocus));
+  if (!focus && statusFocused) panel.querySelector('.chess-selectable')?.focus({ preventScroll: true });
+  if (focus.startsWith('[data-action="chess-preview"]')) showMobile('.chess-board-panel');
 }
 
 function syncDiagramControls() {
@@ -575,7 +607,8 @@ function realityView() {
       ${panelHeader('Wissensquiz', 'question')}
       ${quizView()}
     </section>
-  </div>`;
+  </div>
+  ${next(chessIndex, 'Wende Minimax in einer Partie Minischach an.')}`;
 }
 
 function labelDepth(depth) {
@@ -659,6 +692,7 @@ panel.addEventListener('click', event => {
     render('.cell-active');
   } else if (action.startsWith('lesson-')) playLesson(action, Number(value));
   else if (action.startsWith('quiz-')) playQuiz(action, Number(value));
+  else if (action.startsWith('chess-')) chessLab.handle(action, value, target);
 });
 
 panel.addEventListener('input', event => {
@@ -682,5 +716,5 @@ document.addEventListener('click', event => {
 
 window.addEventListener('hashchange', syncModule);
 window.addEventListener('resize', syncDiagramControls);
-document.querySelector('#hero-meta').innerHTML = `<span>${icon('clock', 14)}10–20 Min.</span><span>${icon('layers', 14)}4 Lernmodule</span>`;
+document.querySelector('#hero-meta').innerHTML = `<span>${icon('clock', 14)}ca. 10–20 Min.</span><span>${icon('layers', 14)}${modules.length} Lernmodule</span>`;
 syncModule();
